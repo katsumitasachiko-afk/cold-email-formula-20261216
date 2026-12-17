@@ -1,36 +1,49 @@
 #!/usr/bin/env python3
+"""Builds entry.txt for "Cold Email Formula Any Sales Team Can Send".
+
+Stdlib only. Deterministic: same bytes on every run.
+Writes $MAKEFUN_OUTPUT_DIR/entry.txt (default /output), creating the directory.
+Gate: entry.txt must stay within 1-1000 characters (target 930-985).
+"""
+
 import os
-import sys
 
-def main():
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-    output_path = os.path.join(output_dir, "entry.txt")
+ENTRY = """HONEST-TRIGGER COLD EMAIL
 
-    formula = (
-        "Subject: Your {product} page\n"
-        "Subject: {Company} + {product}\n"
-        "Subject: Quick thought on {product}\n"
-        "Subject: {FirstName}'s {product} question\n"
-        "\n"
-        "Hi {FirstName},\n"
-        'I saw your line "{theirQuote}" on {where} — teams running {product} at that stage typically lose 17% of pipeline to {painPoint} in the first 30 days, and the gap widens each week you wait without a fix.\n'
-        "\n"
-        "Worth a 12-minute look at the one fix that stops the bleed?\n"
-        "\n"
-        "—\n"
-        "Follow-up (send 2 days later):\n"
-        "Still losing ~17% in month one. The fix takes 12 minutes — one calendar slot this week or the number compounds. Happy to skip the call and email the exact step instead. Reply window closes Friday.\n"
-        "\n"
-        "Blanks: {FirstName}, {product}, {theirQuote}, {where}, {painPoint}, {Company}\n"
-        'Example: {FirstName}=Sarah, {product}=Salesforce CPQ, {theirQuote}="we\'re drowning in manual quotes", {where}=LinkedIn post, {painPoint}=quote errors, {Company}=Acme Corp\n'
-    )
+Fill in 60 seconds. If a slot is not true, cut it.
 
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write(formula)
+Subject, pick one, all under six words:
+- Saw your {{trigger}}
+- How {{peer_team}} cut {{pain}}
+- Still stuck on {{pain}}?
+- For {{role}}s: more {{outcome}}
+- Teardown your {{trigger}}?
 
-    print(f"Written to {output_path}")
-    print(f"Length: {len(formula)} chars")
+Opener: name the artifact you saw, "{{artifact_you_saw}}", and the thought it caused.
+
+Mechanism, one sentence: we fix {{pain}} by {{mechanism}}, so {{outcome}} without {{cost}}.
+
+Proof: "{{peer_result}} at {{peer_team}} in {{timeframe}}" - real words only. No metric, no line.
+
+CTA: worth a look? Reply "look" and it is sent. Name a day.
+
+Delete-if-untrue: cut any claim you cannot back.
+
+Day 3: add one NEW proof (fresh quote or number), never repeat email one.
+Day 7: breakup, permission to close: "Closing your file. If the pain returns, reply and I will resend the fix."
+
+Example, trigger then pain: "Saw your pricing page" - annual toggle below the fold, so trial teams bounce before the yearly discount.
+"""
+
+
+def main() -> None:
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(ENTRY)
+    print("wrote {} ({} chars, {} bytes)".format(path, len(ENTRY), len(ENTRY.encode("utf-8"))))
+
 
 if __name__ == "__main__":
     main()
